@@ -1,17 +1,42 @@
-export function QQOutputs({data}: {data: any}) {
-  const rows = [
-    ["低延迟画面", data?.camera, data?.camera?.mode ? `${data.camera.mode} · ${data.camera.fps} fps` : "等待新帧"],
-    ["OBS2MF", data?.broker, data?.broker?.ok ? "设备已识别" : "未识别设备"],
-    ["音频补偿", data?.audio, data?.audio?.extra_ms ? `+${data.audio.extra_ms} ms · ${data.audio.warnings} 次警告` : "等待音频流"]
-  ];
-  return <section className="card stack">
-    <div className="row between"><h2>QQ 通话输出</h2><span className="hint">一键启动会开启耳麦转发 · QQ 请选择 OBS2MF 和 CABLE Output</span></div>
-    <div className="grid cols-3">{rows.map(([label, item, detail]) =>
-      <div className="row" key={label}>
-        <strong>{label}</strong>
-        <span className={`chip ${item?.ok ? "ok" : item?.running ? "warn" : ""}`}>
-          <span className="led" />{!item ? "检测中" : !item.running ? "已停止" : item.ok ? detail : "异常 · " + detail}
-        </span>
-      </div>)}</div>
-  </section>;
+export function QQOutputs({ session: s }: { session: any }) {
+  const video = s?.video.active && s.video.fresh,
+    audio = s?.audio.active && s.audio.fresh;
+  return (
+    <section className="card stack">
+      <h2>QQ 通话输出</h2>
+      <div className="preview-wrap">
+        {video ? (
+          <img
+            alt="通话预览"
+            src={
+              "/api/video/preview/" +
+              (s.video.face_enabled ? "swapped" : "original")
+            }
+          />
+        ) : (
+          <div className="preview-empty">等待有效画面</div>
+        )}
+      </div>
+      <div role="status">
+        OBS2MF ·{" "}
+        {video
+          ? s.video.face_enabled
+            ? "换脸画面输出中"
+            : "原始画面输出中"
+          : "画面未确认"}
+        <br />
+        CABLE Output ·{" "}
+        {audio
+          ? s.audio.muted
+            ? "已静音"
+            : s.audio.actual === "raw"
+              ? "原声输出中"
+              : s.audio.actual === "ai"
+                ? "变声输出中"
+                : "声音未确认"
+          : "声音未确认"}
+      </div>
+      <small>在 QQ 中分别选择以上摄像头和麦克风。</small>
+    </section>
+  );
 }

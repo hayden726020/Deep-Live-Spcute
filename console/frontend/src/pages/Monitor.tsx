@@ -1,4 +1,3 @@
-import { QQOutputs } from "./QQOutputs";
 import { useCallback, useEffect, useState } from "react";
 import { api, fmt, fmtUptime, post } from "../api";
 import type { Ctx } from "../App";
@@ -92,7 +91,6 @@ export default function Monitor({ ctx }: { ctx: Ctx }) {
         <Metric title="服务运行时间" value={fmtUptime(m.uptime_sec)} note={`视频链路 ${pipe.dlc ? "运行中" : "已停止"} · 变声服务 ${conn.voice_service === false ? "不可达" : (a.state || "—")}`} />
       </div>
 
-      <QQOutputs data={overview?.qq} />
       <div className="section-title"><h2>视频链路</h2><div className="line" /></div>
       <div className="grid cols-4">
         <Metric title="视频处理帧率（DLC）" value={fmt(v.proc_fps, 1)} unit="FPS" note={`分辨率 ${v.res || "—"} · 日志更新于 ${v.fps_age_sec ?? "—"} 秒前`} cls={(v.proc_fps ?? 0) >= 30 ? "ok" : (v.proc_fps !== null && (v.proc_fps ?? 0) < 20 ? "warn" : "")}>

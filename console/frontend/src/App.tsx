@@ -96,13 +96,6 @@ export default function App() {
   if (authed === null) return <div className="login-wrap"><div className="hint">正在检查登录状态…</div></div>;
   if (!authed) return <Login onOk={() => { setAuthed(true); }} />;
 
-  const pipe = overview?.video?.pipeline;
-  const voiceState = overview?.voice?.service?.state;
-  const faceOn = !!overview?.video?.state?.ai_face_on && !!pipe?.dlc;
-  const voiceOn = !!overview?.state?.voice?.enabled && voiceState === "running";
-  const audioClient = !!overview?.audio?.connected;
-  const chipCls = (b: boolean) => (b ? "chip ok" : "chip");
-
   const refresh = () => { loadOverview(); loadMetrics(); };
   const ctx: Ctx = { overview, metrics, refresh, toast };
 
@@ -110,12 +103,6 @@ export default function App() {
     <div className="app">
       <div className="topbar">
         <div className="brand"><span className="dot" />DeepLive <span style={{ color: "var(--muted)", fontWeight: 400 }}>实时 AI 音视频转换</span></div>
-        <div className="chips">
-          <span className={chipCls(faceOn)}><span className="led" />{faceOn ? "AI 换脸 开启" : "AI 换脸 关闭"}</span>
-          <span className={chipCls(voiceOn)}><span className="led" />{voiceOn ? "AI 变声 开启" : (overview?.state?.voice?.enabled ? "变声 加载中/未运行" : "AI 变声 关闭（直通）")}</span>
-          <span className={chipCls(pipe?.mediamtx && pipe?.dlc)}><span className="led" />视频链路 {pipe?.dlc ? "运行中" : (pipe?.mediamtx ? "仅中继" : "已停止")}</span>
-          <span className={chipCls(audioClient)}><span className="led" />音频客户端 {audioClient ? "已连接" : "未连接"}</span>
-        </div>
         <div className="spacer" />
         <span className="hint">运行时间 {fmtUptime(metrics?.uptime_sec)}</span>
         <button className="small ghost" onClick={async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); setAuthed(false); }}>退出</button>
@@ -128,7 +115,7 @@ export default function App() {
         </div>
       </div>
       <div className="content">
-        {tab === "workbench" && <Workbench ctx={ctx} />}
+        <Workbench openSettings={()=>setTab("system")} tab={tab} ctx={ctx} />
         {tab === "monitor" && <Monitor ctx={ctx} />}
         {tab === "models" && <Models ctx={ctx} />}
         {tab === "system" && <SystemPage ctx={ctx} />}

@@ -15,7 +15,7 @@ export async function api<T = any>(path: string, opts: RequestInit = {}): Promis
     data = null;
   }
   if (!r.ok) {
-    throw new Error((data && (data.detail || data.message)) || `HTTP ${r.status}`);
+    throw Object.assign(new Error((data && (data.detail || data.message)) || `HTTP ${r.status}`),{status:r.status});
   }
   return data as T;
 }
