@@ -31,12 +31,13 @@ export default function Models({ ctx }: { ctx: Ctx }) {
     setBusy(name);
     try {
       const r = await fn();
+      if (r?.ok === false || (["切换人脸", "选择模型"].includes(name) && r?.ok !== true)) throw new Error(r?.detail || "服务未确认操作");
       toast(okMsg + (r?.out ? `\n${String(r.out).slice(-200)}` : ""), r?.ok !== false);
     } catch (e: any) { toast(`${name}失败: ${e.message || e}`, false); }
     finally { setBusy(null); refresh(); loadVoice(); }
   };
 
-  const activateFace = (id: string) => run("切换人脸", () => post("/api/video/face", { face_id: id }), "已切换人脸素材");
+  const activateFace = (id: string) => window.confirm("切换人脸可能重启视频链路，确认继续？") && run("切换人脸", () => post("/api/video/face", { face_id: id }), "已切换人脸素材");
   const removeFace = (id: string) => {
     if (!window.confirm("确认删除该人脸素材？此操作会删除导入的文件（不可恢复）。")) return;
     run("删除人脸", () => del(`/api/models/faces?id=${encodeURIComponent(id)}&confirm=true`), "已删除");

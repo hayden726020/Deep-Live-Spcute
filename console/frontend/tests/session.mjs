@@ -6,7 +6,7 @@ const server = await createServer({ server: { port: 5197 } });
 await server.listen();
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
-  chromiumSandbox: true,
+  chromiumSandbox: process.env.NO_SANDBOX !== "1",
 });
 try {
   const p = await browser.newPage();
@@ -50,8 +50,8 @@ try {
   await p.goto(server.resolvedUrls.local[0]);
   const button = (name) => p.getByRole("button", { name, exact: true });
   await button("检查设备").waitFor();
-  for (const width of [360, 768, 1440]) {
-    await p.setViewportSize({ width, height: 800 });
+  for (const width of [360, 768, 1440, 1366]) {
+    await p.setViewportSize({ width, height: 768 });
     assert(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -59,10 +59,44 @@ try {
       String(width),
     );
   }
+  if (process.env.UI_CAPTURE) await p.screenshot({path:"dist/desktop.png"});
+  const boxes = await p
+    .locator("figure")
+    .evaluateAll((nodes) =>
+      nodes.map((n) => n.getBoundingClientRect().toJSON()),
+    );
+  assert.equal(boxes.length, 2);
+  assert.equal(boxes[0].width, boxes[1].width);
+  assert.equal(boxes[0].top, boxes[1].top);
+  assert(boxes[0].bottom < (await p.locator("footer").boundingBox()).y);
+  assert.deepEqual(
+    await p
+      .locator("figure img")
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("src"))),
+    ["/api/video/preview/original", "/api/video/preview/swapped"],
+  );
+  await button("画中画").click();
+  await button("恢复并排").click();
+  await button("全屏").click();
+  await button("退出全屏").click();
+  for (const width of [360, 1366]) {
+    await p.setViewportSize({ width, height: 768 });
+    for (const f of await p.locator(".fold").all()) {
+      await f.press("Enter");
+      assert.equal(await p.locator(".panel:visible").count(), 1);
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await p.locator(".fold").last().press("Enter");
+  }
+  await p.waitForTimeout(1100);
   assert.equal(posts.length, 0);
   await button("检查设备").press("Enter");
   await button("开始通话").click();
-  await p.locator("main img").waitFor();
+  await p.locator("figure img").first().waitFor({ state: "attached" });
   assert.deepEqual(
     posts.map((x) => x[0]),
     ["/api/session/check", "/api/session/start"],
@@ -85,7 +119,8 @@ try {
   assert.equal(posts.at(-1)[0], "/api/session/stop");
   status = 503;
   await p.getByText("通话 · 未知").waitFor();
-  assert.equal(await p.locator("main img").count(), 0);
+  assert.equal(await p.locator("figure img").count(), 2);
+  assert.equal(await p.getByText(/本机输出中/).count(), 0);
   await button("停止").click();
   await p.waitForTimeout(150);
   assert.equal(posts.at(-1)[1].session_id, "test");

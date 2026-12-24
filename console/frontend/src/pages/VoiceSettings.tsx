@@ -1,4 +1,7 @@
-const decodedChunk=[60,80,120,160].map(ms=>({v:ms/1000,t:ms+" ms"}));
+const decodedChunk = [60, 80, 120, 160].map((ms) => ({
+  v: ms / 1000,
+  t: ms + " ms",
+}));
 import { useState, useEffect } from "react";
 import { fmt, patch } from "../api";
 export default function VoiceSettings({ overview }: any) {
@@ -65,77 +68,82 @@ export default function VoiceSettings({ overview }: any) {
           />
         </label>
       </div>
-      <div className="row">
-        <label className="field">
-          <span>音频块长</span>
-          <select
-            value={voiceParams.chunk_sec ?? 0.12}
-            onChange={(e) => setParam("chunk_sec", Number(e.target.value))}
-          >
-            {decodedChunk.map((c) => (
-              <option key={c.v} value={c.v}>
-                {c.t}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>上下文长度</span>
-          <select
-            value={voiceParams.context_sec ?? 0.4}
-            onChange={(e) => setParam("context_sec", Number(e.target.value))}
-          >
-            <option value={0.2}>0.20s</option>
-            <option value={0.3}>0.30s</option>
-            <option value={0.4}>0.40s</option>
-            <option value={0.5}>0.50s</option>
-            <option value={0.56}>0.56s</option>
-            <option value={0.64}>0.64s</option>
-          </select>
-        </label>
-        <label className="field">
-          <span>推理后端</span>
-          <select
-            value={voiceParams.backend ?? "directml"}
-            onChange={(e) => setParam("backend", e.target.value)}
-          >
-            <option value="directml">DirectML（RX 6900 XT）</option>
-            <option value="cpu">CPU（Ryzen 5 5600）</option>
-          </select>
-        </label>
-      </div>
-      <div className="row">
-        <label className="field">
-          <span>
-            Index 混合率<b>{fmt(voiceParams.index_ratio, 2)}</b>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={voiceParams.index_ratio ?? 0}
-            onChange={(e) => setParam("index_ratio", Number(e.target.value))}
-          />
-        </label>
-        <label className="field">
-          <span>
-            无声音保护<b>{fmt(voiceParams.protect, 2)}</b>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={0.5}
-            step={0.01}
-            value={voiceParams.protect ?? 0.5}
-            onChange={(e) => setParam("protect", Number(e.target.value))}
-          />
-        </label>
+      <details>
+        <summary>高级设置</summary>
+        <div className="row">
+          <label className="field">
+            <span>音频块长</span>
+            <select
+              value={voiceParams.chunk_sec ?? 0.12}
+              onChange={(e) => setParam("chunk_sec", Number(e.target.value))}
+            >
+              {decodedChunk.map((c) => (
+                <option key={c.v} value={c.v}>
+                  {c.t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>上下文长度</span>
+            <select
+              value={voiceParams.context_sec ?? 0.4}
+              onChange={(e) => setParam("context_sec", Number(e.target.value))}
+            >
+              <option value={0.2}>0.20s</option>
+              <option value={0.3}>0.30s</option>
+              <option value={0.4}>0.40s</option>
+              <option value={0.5}>0.50s</option>
+              <option value={0.56}>0.56s</option>
+              <option value={0.64}>0.64s</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>推理后端</span>
+            <select
+              value={voiceParams.backend ?? "directml"}
+              onChange={(e) => setParam("backend", e.target.value)}
+            >
+              <option value="directml">DirectML（RX 6900 XT）</option>
+              <option value="cpu">CPU（Ryzen 5 5600）</option>
+            </select>
+          </label>
+        </div>
+        <div className="row">
+          <label className="field">
+            <span>
+              Index 混合率<b>{fmt(voiceParams.index_ratio, 2)}</b>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={voiceParams.index_ratio ?? 0}
+              onChange={(e) => setParam("index_ratio", Number(e.target.value))}
+            />
+          </label>
+          <label className="field">
+            <span>
+              无声音保护<b>{fmt(voiceParams.protect, 2)}</b>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={0.5}
+              step={0.01}
+              value={voiceParams.protect ?? 0.5}
+              onChange={(e) => setParam("protect", Number(e.target.value))}
+            />
+          </label>
+        </div>
+      </details>
+      <div>
         <div className="row" style={{ alignItems: "flex-end" }}>
           <button
             onClick={() =>
               patch("/api/voice/settings", voiceParams)
-                .then(() => set("已保存"))
+                .then((r) => set(r?.ok === true ? "已保存" : "未确认保存"))
                 .catch(() => set("保存失败"))
             }
           >
