@@ -97,7 +97,7 @@ export default function ImportSheet({ voice, initial, close, complete }: ImportS
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
           </svg>
-          {dragging ? "松开以选择文件" : files.length ? "点击或拖拽替换文件" : "点击选择文件或拖拽到这里"}
+          {dragging ? "松开以选择文件" : files.length ? "点击或拖拽替换文件" : "点击选择或拖拽文件至此"}
           <span className="hint">{voice ? "RVC v2 · 单个 .pth 文件 · 32 / 40 / 48 kHz" : "JPG / PNG / WebP / BMP · 每张 ≤20 MB · 可多选"}</span>
         </button>
         {files.length > 0 && <ul className="import-files" aria-label="已选文件">
@@ -122,13 +122,16 @@ export default function ImportSheet({ voice, initial, close, complete }: ImportS
               </select>
             </label>
           </>}
+          {!voice && <label>素材名称<input type="text" placeholder="选填，仅在本次弹窗显示" disabled={busy} /></label>}
+        </div>
+        <details><summary>高级选项（来源、许可证与备注）</summary><div className="import-fields">
           <label>来源<input type="text" name="source" placeholder={voice ? "自录训练 / 项目主页" : "本人自拍 / 授权图库"} disabled={busy} /></label>
           <label>{voice ? "许可证/条款" : "许可证/备注"}<input type="text" name="license_note" placeholder="选填" disabled={busy} /></label>
-        </div>
+        </div></details>
         <label className="import-auth">
           <input type="checkbox" checked={authorized} disabled={busy} onChange={event => setAuthorized(event.target.checked)} />
           {voice ? "我确认拥有该音色模型的授权（本人声音、虚构角色或明确授权），仅用于娱乐创作等已授权用途"
-            : "我确认拥有该人脸图片/肖像的使用权，并仅用于个人数字人、娱乐创作或已获授权的转换（禁止用于身份验证绕过、冒充他人等用途）"}
+            : "我确认拥有该人脸照片的使用权，仅用于个人创作或已获授权场景"}
         </label>
         <p className="hint">{voice ? "导入时会检查 RVC v2 格式，支持有或无 F0。导入后不会自动加载。" : "导入后自动计算 SHA-256 并登记来源与授权信息。"}</p>
         {error && <p role="alert" className="err-text">{error}</p>}
