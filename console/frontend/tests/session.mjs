@@ -12,6 +12,7 @@ try {
   const p = await browser.newPage();
   p.setDefaultTimeout(5500);
   const posts = [];
+  let conflict = false;
   let status = 200;
   const s = {
     revision: 12,
@@ -33,8 +34,15 @@ try {
   await p.route("**/api/**", async (r) => {
     const q = r.request(),
       path = new URL(q.url()).pathname;
+    if (path.startsWith("/api/video/preview/")) {
+      return r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"/>' });
+    }
     if (q.method() === "POST") {
       posts.push([path, q.postDataJSON()]);
+      if (conflict) {
+        conflict = false;
+        return r.fulfill({ status: 409, json: { detail: "conflict" } });
+      }
       if (path.endsWith("/start")) {
         s.state = "running";
         s.session_id = "test";
@@ -75,22 +83,35 @@ try {
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("src"))),
     ["/api/video/preview/original", "/api/video/preview/swapped"],
   );
-  await button("画中画").click();
-  await button("恢复并排").click();
+  async function inViewport(locator) {
+    const box = await locator.boundingBox();
+    assert(box && box.width > 0 && box.height > 0 && box.y >= 0 && box.y + box.height <= 768,
+      `${locator}: ${JSON.stringify(box)}`);
+  }
+  for (const mode of ["双屏对比", "单屏", "画中画"]) {
+    await button(mode).click();
+    await inViewport(p.locator(".studio-preview"));
+    await inViewport(p.locator("footer"));
+    await inViewport(p.getByText("选择人脸模型", { exact: true }));
+    await inViewport(p.getByText("画面效果", { exact: true }));
+  }
+  const compare = button("按住对比");
+  await compare.focus();
+  await p.keyboard.down("Space");
+  assert.equal(await compare.getAttribute("aria-pressed"), "true");
+  await p.keyboard.up("Space");
+  assert.equal(await compare.getAttribute("aria-pressed"), "false");
+  await button("双屏对比").click();
   await button("全屏").click();
   await button("退出全屏").click();
-  for (const width of [360, 1366]) {
+  for (const width of [360, 768, 1366]) {
     await p.setViewportSize({ width, height: 768 });
-    for (const f of await p.locator(".fold").all()) {
-      await f.press("Enter");
-      assert.equal(await p.locator(".panel:visible").count(), 1);
-      assert(
-        await p.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
-    }
-    await p.locator(".fold").last().press("Enter");
+    await button("设备").press("Enter");
+    const panel = p.getByRole("dialog");
+    await panel.waitFor();
+    assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await p.keyboard.press("Escape");
+    await panel.waitFor({ state: "hidden" });
   }
   await p.waitForTimeout(1100);
   assert.equal(posts.length, 0);
@@ -105,6 +126,17 @@ try {
   s.audio.active = s.audio.fresh = true;
   s.audio.actual = "ai";
   await p.getByText("通话 · 本机输出中").waitFor();
+  await button("设备").click();
+  await Promise.all([
+    p.waitForResponse(r => r.url().endsWith("/api/session/sync")),
+    button("音频 +10 ms").click(),
+  ]);
+  assert.equal(posts.at(-1)[0], "/api/session/sync");
+  assert.equal(posts.at(-1)[1].step_ms, 10);
+  await p.keyboard.press("Escape");
+  conflict = true;
+  await button("取消静音").click();
+  await p.getByText(/状态已变化/).waitFor();
   s.state = "degraded";
   s.audio.fresh = false;
   s.issue = { message: "音频中断", action: "retry_audio" };
@@ -124,6 +156,12 @@ try {
   await button("停止").click();
   await p.waitForTimeout(150);
   assert.equal(posts.at(-1)[1].session_id, "test");
+  const commands = posts.slice(1);
+  assert.equal(new Set(commands.map(([, body]) => body.request_id)).size, commands.length);
+  for (const [path, body] of commands) {
+    assert(body.request_id);
+    if (!path.endsWith("/start")) assert.equal(body.session_id, "test");
+  }
   status = 404;
   await p.getByText(/会话服务不可用/).waitFor();
   status = 401;

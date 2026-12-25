@@ -141,6 +141,7 @@ export default function VoiceSettings({ overview }: any) {
       <div>
         <div className="row" style={{ alignItems: "flex-end" }}>
           <button
+            disabled={!Object.keys(voiceParams).length}
             onClick={() =>
               patch("/api/voice/settings", voiceParams)
                 .then((r) => set(r?.ok === true ? "已保存" : "未确认保存"))
@@ -149,7 +150,7 @@ export default function VoiceSettings({ overview }: any) {
           >
             保存音频参数
           </button>
-          {msg}
+          <span role="status">{msg}</span>
         </div>
       </div>
     </section>

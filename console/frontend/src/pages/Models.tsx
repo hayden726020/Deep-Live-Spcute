@@ -64,9 +64,10 @@ export default function Models({ ctx }: { ctx: Ctx }) {
   const checkIntegrity = () => run("完整性检查", () => api("/api/models/integrity").then((r) => { setIntegrity(r); return { ok: r.faces.all_ok && r.voice.all_ok, out: `人脸: ${r.faces.all_ok ? "完整" : "有问题"}；音色: ${r.voice.all_ok ? "完整" : "有问题"}` }; }), "完整性检查完成");
 
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <div className="library stack">
+      <h1>模型库</h1>
       <div className="card stack">
-        <div className="card-head"><h2>人脸素材（换脸源）</h2>
+        <div className="card-head"><h2>人脸素材</h2>
           <button className="small" disabled={busy !== null} onClick={checkIntegrity}>完整性检查</button>
         </div>
         <div className="face-grid">
@@ -89,18 +90,18 @@ export default function Models({ ctx }: { ctx: Ctx }) {
           ))}
           {!faces.length && <div className="hint">没有可用人脸素材。</div>}
         </div>
-        <div className="card" style={{ background: "var(--panel-2)" }}>
+        <div className="import-panel stack">
           <h3>导入人脸图片</h3>
-          <div className="row" style={{ marginTop: 8 }}>
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/bmp" multiple onChange={(e) => setFaceFiles(e.target.files)} />
-            <input type="text" placeholder="来源（如：本人自拍 / 授权图库）" value={faceSource} onChange={(e) => setFaceSource(e.target.value)} style={{ flex: 1 }} />
-            <input type="text" placeholder="许可证/备注" value={faceLicense} onChange={(e) => setFaceLicense(e.target.value)} style={{ flex: 1 }} />
+          <div className="row">
+            <input type="file" aria-label="人脸图片" accept="image/jpeg,image/png,image/webp,image/bmp" multiple onChange={(e) => setFaceFiles(e.target.files)} />
+            <input type="text" placeholder="来源（如：本人自拍 / 授权图库）" value={faceSource} onChange={(e) => setFaceSource(e.target.value)} />
+            <input type="text" placeholder="许可证/备注" value={faceLicense} onChange={(e) => setFaceLicense(e.target.value)} />
           </div>
-          <label className="row" style={{ marginTop: 8 }}>
+          <label className="row">
             <input type="checkbox" checked={faceAuth} onChange={(e) => setFaceAuth(e.target.checked)} />
             <span>我确认拥有该人脸图片/肖像的使用权，并仅用于个人数字人、娱乐创作或已获授权的转换（禁止用于身份验证绕过、冒充他人等用途）</span>
           </label>
-          <div className="row" style={{ marginTop: 8 }}>
+          <div className="row">
             <button className="primary" disabled={busy !== null} onClick={uploadFaces}>导入</button>
             <span className="hint">仅接受 jpg/png/webp/bmp，≤20MB；导入后自动计算 SHA-256 并登记来源与授权信息。</span>
           </div>
@@ -111,32 +112,34 @@ export default function Models({ ctx }: { ctx: Ctx }) {
       </div>
 
       <div className="card stack">
-        <div className="card-head"><h2>音色模型（变声，RVC v2）</h2>
-          <span className="hint">由 vcclient-server 安全加载（自研 .pth 读取器，不执行 pickle），上传后自动校验格式</span>
+        <div className="card-head"><h2>音色模型</h2>
+          <span className="hint">上传后会自动检查 RVC v2 模型格式。</span>
         </div>
-        <table>
-          <thead><tr><th>名称</th><th>ID</th><th>格式</th><th>来源 / 许可 / 授权</th><th>完整性</th><th>操作</th></tr></thead>
-          <tbody>
-            {voiceModels.map((m) => (
-              <tr key={m.id}>
-                <td>{m.name}{selected === m.id ? <span className="ok-text"> · 当前</span> : ""}</td>
-                <td className="mono">{m.id}</td>
-                <td>{m.sample_rate / 1000}kHz · {m.has_f0 ? "F0" : "无F0"} · {m.vocoder}<br />特征提取 {m.embedder}{m.has_index ? ` · index ${m.index_vectors} 向量` : ""}</td>
-                <td>来源：{m.source || "—"}<br />许可：{m.license || "—"}<br />授权：{m.authorization || "—"}{m.terms_url && <span className="terms"><br /><a href={m.terms_url} target="_blank" rel="noreferrer">terms_of_use</a></span>}</td>
-                <td>{m.has_index ? "含 index" : "无 index"} · {(m.file_bytes / 1048576).toFixed(1)} MB</td>
-                <td className="row">
-                  <button className="small" disabled={busy !== null || selected === m.id} onClick={() => run("选择模型", () => post(`/api/voice/models/${encodeURIComponent(m.id)}/select`), "已加载音色模型")}>加载</button>
-                  <button className="small danger" disabled={busy !== null} onClick={() => { if (window.confirm(`确认删除音色模型「${m.name}」？将同时删除其 index 与图标。`)) run("删除音色模型", () => del(`/api/voice/models/${encodeURIComponent(m.id)}?confirm=true`), "已删除"); }}>删除</button>
-                </td>
-              </tr>
-            ))}
-            {!voiceModels.length && <tr><td colSpan={6} className="hint">尚无音色模型（可下载下方示例模型或导入自己的 RVC v2 .pth）。</td></tr>}
-          </tbody>
-        </table>
-        <div className="card" style={{ background: "var(--panel-2)" }}>
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="音色模型列表">
+          <table>
+            <thead><tr><th>名称</th><th>ID</th><th>格式</th><th>来源 / 许可 / 授权</th><th>完整性</th><th>操作</th></tr></thead>
+            <tbody>
+              {voiceModels.map((m) => (
+                <tr key={m.id}>
+                  <td>{m.name}{selected === m.id ? <span className="ok-text"> · 当前</span> : ""}</td>
+                  <td className="mono">{m.id}</td>
+                  <td>{m.sample_rate / 1000}kHz · {m.has_f0 ? "F0" : "无F0"} · {m.vocoder}<br />特征提取 {m.embedder}{m.has_index ? ` · index ${m.index_vectors} 向量` : ""}</td>
+                  <td>来源：{m.source || "—"}<br />许可：{m.license || "—"}<br />授权：{m.authorization || "—"}{m.terms_url && <span className="terms"><br /><a href={m.terms_url} target="_blank" rel="noreferrer">使用条款</a></span>}</td>
+                  <td>{m.has_index ? "含 index" : "无 index"} · {(m.file_bytes / 1048576).toFixed(1)} MB</td>
+                  <td><div className="row">
+                    <button className="small" disabled={busy !== null || selected === m.id} onClick={() => run("选择模型", () => post(`/api/voice/models/${encodeURIComponent(m.id)}/select`), "已加载音色模型")}>加载</button>
+                    <button className="small danger" disabled={busy !== null} onClick={() => { if (window.confirm(`确认删除音色模型「${m.name}」？将同时删除其 index 与图标。`)) run("删除音色模型", () => del(`/api/voice/models/${encodeURIComponent(m.id)}?confirm=true`), "已删除"); }}>删除</button>
+                  </div></td>
+                </tr>
+              ))}
+              {!voiceModels.length && <tr><td colSpan={6} className="hint">尚无音色模型（可下载下方示例模型或导入自己的 RVC v2 .pth）。</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className="import-panel stack">
           <h3>导入音色模型（RVC v2 .pth）</h3>
-          <div className="row" style={{ marginTop: 8 }}>
-            <input type="file" accept=".pth" onChange={(e) => setVFile(e.target.files?.[0] || null)} />
+          <div className="row">
+            <input type="file" aria-label="音色模型文件" accept=".pth" onChange={(e) => setVFile(e.target.files?.[0] || null)} />
             <input type="text" placeholder="显示名称" value={vName} onChange={(e) => setVName(e.target.value)} />
             <select value={vEmbedder} onChange={(e) => setVEmbedder(e.target.value)} title="特征提取模型类型（Applio 训练模型才需要指定）">
               <option value="">特征提取：自动</option>
@@ -146,40 +149,42 @@ export default function Models({ ctx }: { ctx: Ctx }) {
               <option value="korean-hubert-base">korean-hubert-base</option>
             </select>
           </div>
-          <div className="row" style={{ marginTop: 8 }}>
-            <input type="text" placeholder="来源（如：自录训练 / 项目主页）" value={vSource} onChange={(e) => setVSource(e.target.value)} style={{ flex: 1 }} />
-            <input type="text" placeholder="许可证/条款" value={vLicense} onChange={(e) => setVLicense(e.target.value)} style={{ flex: 1 }} />
+          <div className="row">
+            <input type="text" placeholder="来源（如：自录训练 / 项目主页）" value={vSource} onChange={(e) => setVSource(e.target.value)} />
+            <input type="text" placeholder="许可证/条款" value={vLicense} onChange={(e) => setVLicense(e.target.value)} />
           </div>
-          <label className="row" style={{ marginTop: 8 }}>
+          <label className="row">
             <input type="checkbox" checked={vAuth} onChange={(e) => setVAuth(e.target.checked)} />
             <span>我确认拥有该音色模型的授权（本人声音、虚构角色或明确授权），仅用于娱乐创作等已授权用途</span>
           </label>
-          <div className="row" style={{ marginTop: 8 }}>
+          <div className="row">
             <button className="primary" disabled={busy !== null} onClick={uploadVoice}>导入</button>
             <span className="hint">只接受 RVC v2（32/40/48kHz，F0 有/无）；RVC v1 与不支持的声码器会被拒绝并给出原因。</span>
           </div>
         </div>
         <div>
           <h3 style={{ marginBottom: 6 }}>示例音色模型（需遵守各模型使用条款）</h3>
-          <table>
-            <thead><tr><th>示例</th><th>状态</th><th>50%</th><th>条款</th><th>操作</th></tr></thead>
-            <tbody>
-              {samples.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.name} <span className="hint">({s.id})</span></td>
-                  <td>{s.state}{s.state === "downloading" ? ` ${Math.round((s.progress?.bytes || 0) / 1048576)}/${Math.round((s.progress?.total || 1) / 1048576)} MB` : ""}</td>
-                  <td>{(s.bytes / 1048576).toFixed(0)} MB</td>
-                  <td><a href={s.terms_url} target="_blank" rel="noreferrer">terms_of_use</a></td>
-                  <td>
-                    {s.state === "available" || s.state === "error" ? (
-                      <button className="small" disabled={busy !== null} onClick={() => run("下载示例模型", () => post(`/api/voice/samples/${s.id}/download`), "已开始下载示例模型")}>下载</button>
-                    ) : s.state === "installed" ? <span className="ok-text">已安装</span> : <span>处理中…</span>}
-                  </td>
-                </tr>
-              ))}
-              {!samples.length && <tr><td colSpan={5} className="hint">变声服务未运行或不可达。</td></tr>}
-            </tbody>
-          </table>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="示例模型列表">
+            <table>
+              <thead><tr><th>示例</th><th>状态</th><th>大小</th><th>条款</th><th>操作</th></tr></thead>
+              <tbody>
+                {samples.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.name} <span className="hint">({s.id})</span></td>
+                    <td>{s.state}{s.state === "downloading" ? ` ${Math.round((s.progress?.bytes || 0) / 1048576)}/${Math.round((s.progress?.total || 1) / 1048576)} MB` : ""}</td>
+                    <td>{(s.bytes / 1048576).toFixed(0)} MB</td>
+                    <td><a href={s.terms_url} target="_blank" rel="noreferrer">使用条款</a></td>
+                    <td>
+                      {s.state === "available" || s.state === "error" ? (
+                        <button className="small" disabled={busy !== null} onClick={() => run("下载示例模型", () => post(`/api/voice/samples/${s.id}/download`), "已开始下载示例模型")}>下载</button>
+                      ) : s.state === "installed" ? <span className="ok-text">已安装</span> : <span>处理中…</span>}
+                    </td>
+                  </tr>
+                ))}
+                {!samples.length && <tr><td colSpan={5} className="hint">变声服务未运行或不可达。</td></tr>}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

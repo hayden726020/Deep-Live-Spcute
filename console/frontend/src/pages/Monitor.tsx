@@ -67,7 +67,7 @@ export default function Monitor({ ctx }: { ctx: Ctx }) {
   const series = (key: string) => history.map((h) => h[key]).filter((x) => typeof x === "number");
 
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <div className="stack">
       <div className="section-title"><h2>硬件与推理后端</h2><div className="line" /></div>
       <div className="grid cols-4">
         <Metric title="CPU 使用率" value={fmt(cpu.pct, 1)} unit="%" note={`${cpu.cores ?? "—"} 逻辑核心 · 进程后端 ${fmt(procs.backend_cpu_pct, 1)}%`} cls={(cpu.pct ?? 0) > 90 ? "warn" : ""}>
@@ -138,7 +138,7 @@ export default function Monitor({ ctx }: { ctx: Ctx }) {
         </Metric>
         <Metric title="Tailscale 吞吐" value={net.io ? `${fmt(net.io.rx_kbps, 0)} / ${fmt(net.io.tx_kbps, 0)}` : "不可用"} unit="KB/s" note="rx / tx（Tailscale 接口）" />
         <Metric title="音视频同步偏差（补偿后）" value={sk !== null ? fmt(Math.abs(sk), 0) : "不可用"} unit={sk !== null ? "ms" : ""} note={`补偿前 ${fmt(sync.skew_ms, 0)} ms · 自动 ${sync.auto ? "开" : "关"} · 音频补偿 ${fmt(sync.audio_delay_ms, 0)} ms · 手动偏移 ${fmt(sync.manual_offset_ms, 0)} ms`} cls={sk !== null && Math.abs(sk) <= 40 ? "ok" : (sk !== null && Math.abs(sk) <= 80 ? "warn" : "")} />
-        <Metric title="连接状态" value={conn.video_pipeline === "running" ? "正常" : (conn.video_pipeline || "—")} note={`视频链路 ${conn.video_pipeline} · 变声服务 ${conn.voice_service === false ? "不可达" : "在线"} · 音频客户端 ${conn.audio_client ? "已连接" : "未连接"} · 笔记本 ${conn.laptop_online ? "在线" : "离线"}`} cls={conn.video_pipeline === "running" ? "ok" : "warn"} />
+        <Metric title="连接状态" value={conn.video_pipeline === "running" ? "正常" : (conn.video_pipeline || "—")} note={`视频链路 ${conn.video_pipeline || "未知"} · 变声服务 ${conn.voice_service == null ? "未知" : conn.voice_service ? "在线" : "不可达"} · 音频客户端 ${conn.audio_client == null ? "未知" : conn.audio_client ? "已连接" : "未连接"} · 笔记本 ${conn.laptop_online == null ? "未知" : conn.laptop_online ? "在线" : "离线"}`} cls={conn.video_pipeline === "running" ? "ok" : "warn"} />
       </div>
     </div>
   );

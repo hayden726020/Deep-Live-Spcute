@@ -1,12 +1,31 @@
+import "./styles.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, fmtUptime } from "./api";
+import { api } from "./api";
 import Workbench from "./pages/Workbench";
 import Monitor from "./pages/Monitor";
 import Models from "./pages/Models";
 import SystemPage from "./pages/System";
-import "./styles.css";
 
-export type TabKey = "workbench" | "monitor" | "models" | "system";
+export type TabKey = "workbench" | "models" | "system";
+
+function Brand() {
+  return (
+    <strong className="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="currentColor" />
+        <path d="M8 16v4m5-9v14m5-18v22m5-17v12m5-9v6" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" />
+      </svg>
+      DeepLive
+    </strong>
+  );
+}
+
+const navigation = [
+  { key: "workbench", label: "工作台", icon: "M3 4h18v13H3z M8 21h8 M12 17v4 M15 4v13" },
+  { key: "models", label: "模型库", icon: "M12 2 2 7.5 12 13 22 7.5z M2 12l10 5.5L22 12 M2 16.5 12 22l10-5.5" },
+  { key: "devices", label: "设备", icon: "M3 6h12v12H3z M15 10l6-3v10l-6-3" },
+  { key: "system", label: "设置", icon: "M4 7h3m4 0h9M4 17h9m4 0h3M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0" },
+] as const;
 
 export interface Ctx {
   overview: any;
@@ -36,34 +55,33 @@ function Login({ onOk }: { onOk: () => void }) {
   };
   return (
     <div className="login-wrap">
-      <div className="login-card">
-        <h1>DeepLive 实时 AI 音视频转换控制台</h1>
+      <form className="login-card card stack" onSubmit={(event) => {
+        event.preventDefault();
+        if (token && !busy) submit();
+      }}>
+        <Brand />
+        <h1>连接到工作台</h1>
         <p>
-          输入配对码（台式机 <code>D:\DeepLive\config\console-token.txt</code>
-          ，或台式机控制台「系统」页查看）。
+          在台式机的「设置」或 <code>D:\DeepLive\config\console-token.txt</code> 中查看配对码。
         </p>
         <input
           type="password"
+          aria-label="配对码 / 访问令牌"
+          autoComplete="current-password"
           placeholder="配对码 / 访问令牌"
           value={token}
           onChange={(e) => setToken(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") submit();
-          }}
         />
-        <button className="primary" disabled={busy || !token} onClick={submit}>
+        <button className="primary" disabled={busy || !token}>
           {busy ? "验证中…" : "进入控制台"}
         </button>
         {err && (
-          <div className="err-text" style={{ marginTop: 10 }}>
+          <div className="err-text" role="alert">
             {err}
           </div>
         )}
-        <div className="hint" style={{ marginTop: 14 }}>
-          浏览器首次访问自签名证书会提示不安全，请选择「高级 →
-          继续访问」。麦克风仅在 HTTPS 下可用。
-        </div>
-      </div>
+        <div className="hint">麦克风需要 HTTPS。若首次访问提示自签名证书，请先核实设备地址和证书。</div>
+      </form>
     </div>
   );
 }
@@ -72,6 +90,7 @@ export default function App() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [connected, connect] = useState(false);
   const [tab, setTab] = useState<TabKey>("workbench");
+  const [deviceRequest, setDeviceRequest] = useState(0);
   const [overview, setOverview] = useState<any>(null);
   const [metrics, setMetrics] = useState<any>(null);
   const [toastText, setToastText] = useState<{
@@ -98,14 +117,19 @@ export default function App() {
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
-  useEffect(() => {
-    const h = () => {
-      setAuthed(false);
-      setTab("workbench");
-    };
-    window.addEventListener("dl-unauthorized", h);
-    return () => window.removeEventListener("dl-unauthorized", h);
+  const resetLogin = useCallback(() => {
+    setAuthed(false);
+    setTab("workbench");
+    setDeviceRequest(0);
+    connect(false);
+    setToastText(null);
+    setOverview(null);
+    setMetrics(null);
   }, []);
+  useEffect(() => {
+    window.addEventListener("dl-unauthorized", resetLogin);
+    return () => window.removeEventListener("dl-unauthorized", resetLogin);
+  }, [resetLogin]);
 
   const loadOverview = useCallback(async () => {
     try {
@@ -155,59 +179,69 @@ export default function App() {
   };
   const ctx: Ctx = { overview, metrics, refresh, toast };
 
+  const openModels = () => setTab("models");
+  const openSettings = () => setTab("system");
+
   return (
     <div className="app">
       <header className="bar">
-        <strong>DeepLive</strong>
-        <nav>
-          {(
-            [
-              ["workbench", "工作台"],
-              ["models", "模型库"],
-              ["system", "系统设置"],
-            ] as [TabKey, string][]
-          ).map(([k, t]) => (
-            <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>
-              {t}
+        <Brand />
+        <nav aria-label="主导航">
+          {navigation.map(({ key, label, icon }) => (
+            <button
+              key={key}
+              aria-current={tab === key ? "page" : undefined}
+              aria-haspopup={key === "devices" ? "dialog" : undefined}
+              onClick={() => {
+                if (key === "devices") {
+                  setTab("workbench");
+                  setDeviceRequest((n) => n + 1);
+                } else {
+                  setTab(key);
+                }
+              }}
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={icon} />
+              </svg>
+              {label}
             </button>
           ))}
         </nav>
-        <span className={connected ? "online" : ""}>
+        <span role="status" className={`connection${connected ? " online" : ""}`}>
           {connected ? "已连接" : "未连接"}
         </span>
-      </header>{" "}
-      <div className="content">
+      </header>
+      <main className="content">
         <Workbench
           connect={connect}
-          openSettings={() => setTab("system")}
+          openSettings={openSettings}
+          onModels={openModels}
+          deviceRequest={deviceRequest}
           tab={tab}
           ctx={ctx}
         />
-
         {tab === "models" && <Models ctx={ctx} />}
         {tab === "system" && (
-          <>
+          <div className="settings stack">
+            <div className="card-head">
+              <h1>系统设置</h1>
+              <button onClick={async () => {
+                await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+                resetLogin();
+              }}>退出登录</button>
+            </div>
             <SystemPage ctx={ctx} />
-            <details>
+            <details className="card diagnostics">
               <summary>性能诊断</summary>
               <Monitor ctx={ctx} />
             </details>
-            <button
-              className="small ghost"
-              onClick={async () => {
-                await api("/api/auth/logout", { method: "POST" }).catch(
-                  () => {},
-                );
-                setAuthed(false);
-              }}
-            >
-              退出
-            </button>
-          </>
+          </div>
         )}
-      </div>
+      </main>
       {toastText && (
-        <div className={`toast ${toastText.ok ? "ok" : "err"}`}>
+        <div role={toastText.ok ? "status" : "alert"} className={`toast ${toastText.ok ? "ok" : "err"}`}>
           {toastText.text}
         </div>
       )}
