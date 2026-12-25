@@ -1,0 +1,51 @@
+.import-sheet {
+  width: min(560px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: clamp(16px, 4vw, 26px);
+  color: var(--text);
+  box-shadow: 0 24px 80px rgb(15 23 42 / 18%);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.import-sheet::backdrop { background: rgb(17 24 39 / 24%); backdrop-filter: blur(12px); }
+.import-sheet h2 { font-size: 20px; }
+.import-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #edf1f7;
+  color: var(--muted);
+  font-size: 22px;
+  font-weight: 400;
+}
+.import-drop {
+  flex-direction: column;
+  padding: 22px 12px;
+  border: 2px dashed #bdcbe0;
+  border-radius: 18px;
+  background: #f8faff;
+}
+.import-drop > * { pointer-events: none; font-weight: 400; }
+.import-drop svg { color: var(--accent-2); }
+.import-drop:is(:enabled:hover, [data-drag=true]) { border-color: #9980ee; background: #f5f3ff; }
+.import-files { padding: 0; margin: 0; max-height: 120px; overflow: auto; }
+.import-files li { display: flex; align-items: center; gap: 10px; }
+.import-files span { flex: 1; min-width: 0; }
+.import-files small { color: var(--muted); }
+.import-files button { padding: 7px 10px; border: 0; background: transparent; color: var(--err); font-size: 13px; }
+.import-files button:focus-visible { outline-offset: -3px; }
+.import-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.import-fields label { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
+.import-fields :is(input, select) { width: 100%; font-weight: 400; }
+.import-auth { display: flex; gap: 10px; font-size: 13px; line-height: 1.65; cursor: pointer; }
+.import-auth input { flex: none; }
+.import-sheet footer { justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 16px; }
+.import-sheet footer button { min-width: 96px; }
+@media (max-width: 520px) {
+  .import-fields { grid-template-columns: minmax(0, 1fr); }
+  .import-drop { padding: 14px 8px; }
+  .import-sheet footer button { flex: 1; }
+}

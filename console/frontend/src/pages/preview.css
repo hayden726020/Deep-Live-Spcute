@@ -131,13 +131,13 @@
 }
 
 .studio-preview .preview-message button {
-  color: #fff;
-  border-color: #ffffff45;
-  background: #ffffff14;
+  color: #1e293b;
+  border: 1px solid rgba(15,23,42,.14);
+  background: rgba(255,255,255,.9);
 }
 
 .studio-preview .preview-message button:hover {
-  background: #ffffff30;
+  background: white; color: #111827; box-shadow: 0 3px 10px #0f172a1a;
 }
 
 .preview-stage[data-view="pip"] .original {
@@ -218,3 +218,5 @@
 .swapped figcaption::before { content:''; display:inline-block; width:8px; height:8px; margin-right:6px; background:var(--prism); border-radius:50%; }
 .preview-stage .preview-compare { position:absolute; bottom:20px; right:calc(15% + 12px); transform:translateX(50%); z-index:2; background:white; border-radius:999px; padding:4px 9px; font-size:12px; min-height:30px; }
 @container (width < 480px){.preview-stage .preview-compare {right:calc(19% + 12px);} .preview-stage[data-view="pip"] .original {min-height:120px;} }
+.preview-stage[data-view="pip"] .original .preview-message { padding: 20px 0 36px; gap: 3px; }
+.preview-stage[data-view="pip"] .original .preview-message svg { display:none; }
