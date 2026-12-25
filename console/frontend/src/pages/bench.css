@@ -1,6 +1,6 @@
 .studio-bench {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 440px);
+  grid-template-columns: minmax(0, 1fr) 320px;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 18px 24px;
   height: max(560px, calc(100dvh - 124px));
@@ -82,7 +82,7 @@
   background: white;
   box-shadow: 0 1px 3px #14224033;
 }
-.bench-switch input:checked { background: var(--accent); }
+.bench-switch input:checked { background: var(--prism); }
 .bench-switch input:checked::before { transform: translateX(16px); }
 .bench-switch input:disabled { opacity: .65; cursor: not-allowed; }
 .bench-segments { display: flex; padding: 3px; background: #e7ecf4; border-radius: 11px; }
@@ -104,14 +104,14 @@
 .bench-rail .bench-link { border: 0; padding: 4px; min-height: 28px; color: var(--muted); }
 .bench-gallery {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
   gap: 14px 10px;
   padding: 4px;
   margin: -4px;
   overflow: auto;
 }
-.bench-gallery small { grid-column: span 3; align-self: center; }
+.bench-gallery small { grid-column: span 1; align-self: center; }
 .bench-gallery button {
   display: grid;
   gap: 6px;
@@ -140,9 +140,9 @@
 .bench-face .bench-photo svg {
   position: absolute;
   right: 3px;
-  bottom: 3px;
+  top: 3px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--prism);
   color: white;
   padding: 2px;
 }
@@ -181,7 +181,7 @@
     gap: 14px;
   }
   .bench-rail.card { grid-row: auto; grid-column: auto; }
-  .bench-gallery { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); max-height: 280px; }
+  .bench-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 280px; }
 }
 @media (max-width: 590px) {
   .bench-dock.card { gap: 10px; padding: 14px; }
@@ -189,7 +189,13 @@
   .bench-dock > button { flex: 1 1 40%; padding: 8px; }
   .bench-dock > :is(.primary, .bench-stop) { min-width: 0; }
   .bench-rail section { padding: 14px; }
-  .bench-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bench-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bench-settings { padding: 10px; }
   .bench-segments button { padding: 5px 8px; }
 }
+.bench-dock.card { border-radius:20px; }
+.bench-status { background:#f1f5f9; padding:7px 14px; border-radius:24px; }
+.bench-switch { justify-content:space-between; font-weight:600; min-height:36px; }
+.bench-switch + .bench-switch { border-top:1px solid var(--border); padding-top:12px; }
+.bench-switch small,.bench-advanced small { background:#f1f5f9; border-radius:999px; padding:3px 8px; }
+.bench-gallery button[aria-pressed=true] .bench-photo { border:2px solid transparent; background:linear-gradient(white,white) padding-box,var(--prism) border-box; }

@@ -126,6 +126,18 @@ try {
   s.audio.active = s.audio.fresh = true;
   s.audio.actual = "ai";
   await p.getByText("通话 · 本机输出中").waitFor();
+  for (const name of ["换脸", "AI 变声"]) {
+    const toggle = p.getByRole("switch", { name, exact: true });
+    let prompted = false;
+    p.once("dialog", async dialog => {
+      prompted = true;
+      await dialog.dismiss();
+    });
+    await toggle.click();
+    assert(prompted);
+    assert(await toggle.isChecked());
+    assert.equal(posts.length, 2);
+  }
   await button("设备").click();
   await Promise.all([
     p.waitForResponse(r => r.url().endsWith("/api/session/sync")),

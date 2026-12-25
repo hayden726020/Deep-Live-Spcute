@@ -12,10 +12,14 @@ function Brand() {
   return (
     <strong className="brand">
       <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-        <rect width="36" height="36" rx="11" fill="currentColor" />
-        <path d="M8 16v4m5-9v14m5-18v22m5-17v12m5-9v6" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" />
+        <path fill="#93c5fd" d="M18 0 34 9v18L18 36 2 27V9Z"/>
+        <path fill="#67e8f9" d="M2 9 18 0l-5 19Z"/>
+        <path fill="#c4b5fd" d="M18 0 34 9 13 19Z"/>
+        <path fill="#f9a8d4" d="M34 9v18l-21-8Z"/>
+        <path fill="#a78bfa" d="m13 19 21 8-16 9Z"/>
+        <path fill="#60a5fa" d="M2 27 13 19l5 17Z"/>
       </svg>
-      DeepLive
+      <span>DeepLive<small>Consumer AI Studio</small></span>
     </strong>
   );
 }
@@ -23,8 +27,7 @@ function Brand() {
 const navigation = [
   { key: "workbench", label: "工作台", icon: "M3 4h18v13H3z M8 21h8 M12 17v4 M15 4v13" },
   { key: "models", label: "模型库", icon: "M12 2 2 7.5 12 13 22 7.5z M2 12l10 5.5L22 12 M2 16.5 12 22l10-5.5" },
-  { key: "devices", label: "设备", icon: "M3 6h12v12H3z M15 10l6-3v10l-6-3" },
-  { key: "system", label: "设置", icon: "M4 7h3m4 0h9M4 17h9m4 0h3M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0" },
+  { key: "system", label: "系统设置", icon: "M4 7h3m4 0h9M4 17h9m4 0h3M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0" },
 ] as const;
 
 export interface Ctx {
@@ -191,15 +194,7 @@ export default function App() {
             <button
               key={key}
               aria-current={tab === key ? "page" : undefined}
-              aria-haspopup={key === "devices" ? "dialog" : undefined}
-              onClick={() => {
-                if (key === "devices") {
-                  setTab("workbench");
-                  setDeviceRequest((n) => n + 1);
-                } else {
-                  setTab(key);
-                }
-              }}
+              onClick={() => setTab(key)}
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -209,9 +204,12 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <span role="status" className={`connection${connected ? " online" : ""}`}>
+        <div className="tools"><span role="status" className={`connection${connected ? " online" : ""}`}>
           {connected ? "已连接" : "未连接"}
         </span>
+        <button aria-haspopup="dialog" onClick={() => { setTab("workbench"); setDeviceRequest(n => n + 1); }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>设备
+        </button></div>
       </header>
       <main className="content">
         <Workbench

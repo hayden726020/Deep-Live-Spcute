@@ -322,20 +322,16 @@ export default function Workbench({ ctx, tab, openSettings, connect, onModels, d
     </label>
   );
   const voiceSwitch = (
-    <div className="bench-segments" role="group" aria-label="声音模式">
-      {["raw", "ai"].map((v) => (
-        <button
-          key={v}
-          aria-pressed={mode === v}
-          disabled={!available}
-          onClick={() => {
-            if (mode !== v) active ? control({ voice_mode: v }) : update({ voice_mode: v });
-          }}
-        >
-          {v === "ai" ? "AI 变声" : "原声"}
-        </button>
-      ))}
-    </div>
+    <label className="bench-switch">
+      AI 变声
+      <small>{mode === "ai" ? "AI 变声" : "默认原声"}</small>
+      <input type="checkbox" role="switch" aria-label="AI 变声" checked={mode === "ai"}
+        disabled={!available} onChange={e => {
+          const voice_mode = e.target.checked ? "ai" : "raw";
+          if (voice_mode === "raw" && !window.confirm("切回原声后，对方将听到你的真实声音。确认继续？")) return;
+          active ? control({ voice_mode }) : update({ voice_mode });
+        }} />
+    </label>
   );
   const faceSwitch = (
     <label className="bench-switch">
@@ -407,7 +403,7 @@ export default function Workbench({ ctx, tab, openSettings, connect, onModels, d
       <footer className="bench-dock card">
         {!settingsOpen && notice}
         <div className="bench-status" role="status">
-          <strong>通话 · {confirmed ? "本机输出中" : (states[s?.state] ?? "未知")}</strong>
+          <strong><Icon d="M3 10v4m5-9v14m5-17v20m5-15v10m4-7v4" /> 通话 · {confirmed ? "本机输出中" : (states[s?.state] ?? "未知")}</strong>
           <small>
             {confirmed
               ? `${s.video.face_enabled ? "换脸" : "原画"} · ${s.audio.muted ? "静音" : s.audio.actual === "ai" ? "变声" : "原声"}`
@@ -451,21 +447,18 @@ export default function Workbench({ ctx, tab, openSettings, connect, onModels, d
         )}
       </footer>
       <aside className="bench-rail card" aria-label="效果控制">
-        <section className="bench-effects">
-          <div className="bench-line">
-            <h2><Icon d="M3 5h18v14H3zM3 16l6-6 5 5 3-3 4 4" />画面效果</h2>
-            {faceSwitch}
-          </div>
-          {device("camera_id")}
-        </section>
         <section className="bench-models">
           <div className="bench-line">
-            <h2>选择人脸模型</h2>
+            <div><h2>选择人脸模型</h2><small>AI 实时推荐</small></div>
             <button className="bench-link" onClick={load} disabled={busy.model} aria-label="刷新模型" title="刷新模型">
               <Icon d="M21 10a9 9 0 1 0-2 8M21 4v6h-6" />
             </button>
           </div>
           <div className="bench-gallery">
+            <button className="bench-add" onClick={onModels}>
+              <span className="bench-photo"><Icon d="M12 4v16M4 12h16" /></span>
+              上传照片
+            </button>
             {faceList?.map((face: any) => {
               const selected = face.id === faces.active_face_id;
               return (
@@ -486,23 +479,17 @@ export default function Workbench({ ctx, tab, openSettings, connect, onModels, d
                 </button>
               );
             })}
-            <button className="bench-add" onClick={onModels}>
-              <span className="bench-photo"><Icon d="M12 4v16M4 12h16" /></span>
-              导入模型
-            </button>
             {!faceList?.length && <small>{faceList ? "暂无人脸模型，请在模型库导入。" : "人脸列表不可用，请刷新重试。"}</small>}
           </div>
         </section>
         <section className="bench-effects">
-          <div className="bench-line">
-            <h2><Icon d="M3 10v4m5-9v14m5-17v20m5-15v10m4-7v4" />声音效果</h2>
-            {voiceSwitch}
-          </div>
+          {faceSwitch}
+          {voiceSwitch}
           {voicePicker}
           {active && s.audio.actual !== mode && <small>声音切换尚未确认</small>}
           <button className="bench-advanced" onClick={showSettings} aria-haspopup="dialog">
             <Icon d="M3 6h4m4 0h10M3 18h10m4 0h4M7 4h4v4H7zM13 16h4v4h-4z" />
-            高级设置
+            <span>画面效果</span><small>{faceEnabled ? "换脸开启" : "换脸关闭"}</small>
             <Icon d="M9 6l6 6-6 6" />
           </button>
         </section>

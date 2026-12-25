@@ -33,14 +33,14 @@ function Feed({ source }: { source: "original" | "swapped" }) {
         onLoad={() => setStatus("ready")}
         onError={() => setStatus("error")}
       />
-      <figcaption>{title}</figcaption>
-      {status !== "ready" && (
+      <figcaption>{title}{!original && " · AI"}</figcaption>
+      {status === "error" && (
         <div className="preview-message">
           <Icon d={original
             ? "M3 6h12v12H3zM15 10l6-3v10l-6-3"
             : "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4zM19 2v4m-2-2h4"} />
           <span role="status">
-            {status === "loading" ? "正在连接…" : original ? "暂无原始画面，请检查摄像头" : "暂无换脸画面，请检查模型"}
+            {original ? "暂无原始画面，请检查摄像头" : "暂无换脸画面，请检查模型"}
           </span>
           {status === "error" && (
             <button type="button" aria-label={`重连${title}`} onClick={() => {
@@ -107,6 +107,16 @@ export default function Preview() {
             </button>
           ))}
         </div>
+        <button type="button" onClick={toggleFull}>
+          <Icon d={full ? "M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3" : "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"} />
+          {full ? "退出全屏" : "全屏"}
+        </button>
+      </div>
+      {/* Keep both streams mounted when only the local layout changes. */}
+      <div className="preview-stage" data-view={comparing ? "original" : mode === "single" ? "pip" : mode}>
+        <Feed source="original" />
+        <Feed source="swapped" />
+        {mode !== "split" && (
         <button type="button" className="preview-compare" aria-pressed={comparing}
           title="按住查看原始画面，松开恢复当前布局"
           onPointerDown={(event) => {
@@ -129,15 +139,7 @@ export default function Preview() {
           }}>
           <Icon d="M12 3v18M8 8l-4 4 4 4m8-8 4 4-4 4" />按住对比
         </button>
-        <button type="button" onClick={toggleFull}>
-          <Icon d={full ? "M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3" : "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"} />
-          {full ? "退出全屏" : "全屏"}
-        </button>
-      </div>
-      {/* Keep both streams mounted when only the local layout changes. */}
-      <div className="preview-stage" data-view={comparing ? "original" : mode}>
-        <Feed source="original" />
-        <Feed source="swapped" />
+        )}
       </div>
     </section>
   );
