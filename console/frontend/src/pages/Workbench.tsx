@@ -261,17 +261,6 @@ export default function Workbench({ ctx, tab, openSettings, connect, onModels, d
       {action === "retry" && <button onClick={refresh}>重试刷新</button>}
     </div>
   );
-  if (tab === "system")
-    return (
-      <section className="card">
-        <h2>会话诊断 · {states[s?.state] ?? "未知"}</h2>
-        {notice}
-        <details>
-          <summary>查看实时数据</summary>
-          <pre>{JSON.stringify(s, null, 2)}</pre>
-        </details>
-      </section>
-    );
   if (tab !== "workbench") return null;
   const frozen =
     !!offline || busy.check || busy.start || busy.model || busy.control || busy.stop;

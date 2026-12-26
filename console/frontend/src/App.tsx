@@ -2,7 +2,6 @@ import "./styles.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import Workbench from "./pages/Workbench";
-import Monitor from "./pages/Monitor";
 import Models from "./pages/Models";
 import SystemPage from "./pages/System";
 
@@ -27,7 +26,6 @@ function Brand() {
 const navigation = [
   { key: "workbench", label: "工作台", icon: "M3 4h18v13H3z M8 21h8 M12 17v4 M15 4v13" },
   { key: "models", label: "模型库", icon: "M12 2 2 7.5 12 13 22 7.5z M2 12l10 5.5L22 12 M2 16.5 12 22l10-5.5" },
-  { key: "system", label: "系统设置", icon: "M4 7h3m4 0h9M4 17h9m4 0h3M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0" },
 ] as const;
 
 export interface Ctx {
@@ -209,6 +207,18 @@ export default function App() {
         </span>
         <button aria-haspopup="dialog" onClick={() => { setTab("workbench"); setDeviceRequest(n => n + 1); }}>
           <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>设备
+        </button>
+        <button
+          className="settings-btn"
+          aria-label="系统设置"
+          title="系统设置"
+          aria-current={tab === "system" ? "page" : undefined}
+          onClick={() => setTab("system")}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
         </button></div>
       </header>
       <main className="content">
@@ -222,20 +232,14 @@ export default function App() {
         />
         {tab === "models" && <Models ctx={ctx} />}
         {tab === "system" && (
-          <div className="settings stack">
-            <div className="card-head">
-              <h1>系统设置</h1>
-              <button onClick={async () => {
-                await api("/api/auth/logout", { method: "POST" }).catch(() => {});
-                resetLogin();
-              }}>退出登录</button>
-            </div>
-            <SystemPage ctx={ctx} />
-            <details className="card diagnostics">
-              <summary>性能诊断</summary>
-              <Monitor ctx={ctx} />
-            </details>
-          </div>
+          <SystemPage
+            ctx={ctx}
+            connected={connected}
+            onLogout={async () => {
+              await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+              resetLogin();
+            }}
+          />
         )}
       </main>
       {toastText && (

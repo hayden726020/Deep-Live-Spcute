@@ -244,8 +244,11 @@ body { background: radial-gradient(ellipse at top left,rgba(147,197,253,.22),tra
 .bar nav,.connection { background:#f1f5f9; border-radius:999px; padding:4px; }
 .bar nav button { border-radius:999px; padding-block:8px; }
 .bar nav button[aria-current] { background:#111827; color:white; }
-.tools { display:flex; justify-self:end; align-items:center; gap:12px; }
-.tools button { border:1px solid var(--border); border-radius:14px; padding:8px 12px; color:var(--text); }
+.tools { display:flex; justify-self:end; align-items:center; gap:10px; }
+.tools button { border:1px solid var(--border); border-radius:14px; padding:8px 12px; color:var(--text); background: var(--surface); }
+.tools .settings-btn { width: 40px; height: 40px; padding: 0; border-radius: 14px; flex: none; }
+.tools .settings-btn[aria-current="page"] { background: #111827; border-color: #111827; color: #fff; }
+.tools .settings-btn[aria-current="page"]:hover { background: #1f2937; border-color: #1f2937; color: #fff; }
 .connection { padding:6px 10px; }
 @media(max-width:900px){.bar { height:auto; grid-template-columns:1fr auto; gap:8px; padding:10px; }.bar nav { grid-row:2; grid-column:1/-1; justify-self:center; }.bar nav button { padding:7px 12px; }.bar nav svg { display:none; }.tools { gap:4px; }.tools button { padding:6px; }}
 @media(prefers-reduced-transparency:reduce){:root {--glass:white;} * {backdrop-filter:none!important;} body {background:var(--bg);}}
